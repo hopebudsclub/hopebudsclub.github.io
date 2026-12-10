@@ -106,7 +106,7 @@ Au moment de l'envoi, le site demande à Cloudflare une preuve que le visiteur e
 2. Dans l'éditeur Apps Script : ⚙️ **Paramètres du projet → Propriétés du script → Ajouter une propriété du script**. Propriété : `TURNSTILE_SECRET`, valeur : la Secret Key. Enregistrez.
 3. Lancez **`testEmail`** : il doit afficher « 🛡️ Anti-robot Turnstile : ACTIF, clé secrète valide ».
 
-La vérification est active dès que la propriété existe, sans nouveau déploiement. Pour la couper (par exemple si Cloudflare a une panne), supprimez la propriété `TURNSTILE_SECRET`. En cas de fuite de la Secret Key : dans Cloudflare, **Rotate secret key**, puis remplacez la valeur de la propriété.
+La vérification est **obligatoire** : sans la propriété `TURNSTILE_SECRET`, toutes les inscriptions sont refusées (`testEmail` l'affiche avec ❌). Une clé de test de Cloudflare est refusée elle aussi. En cas de **panne de Cloudflare uniquement**, ajoutez la propriété `TURNSTILE_PAUSE` avec la valeur `oui` : la vérification est suspendue, sans nouveau déploiement. Supprimez-la dès que Cloudflare refonctionne. En cas de fuite de la Secret Key : dans Cloudflare, **Rotate secret key**, puis remplacez la valeur de la propriété.
 
 ## E-mails automatiques : entretien, admission, refus
 

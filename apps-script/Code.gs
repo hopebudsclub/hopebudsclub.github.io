@@ -41,9 +41,9 @@ const CONFIG = {
   TOKEN_MAX_HOURS: 6,
   // Nombre d'e-mails gardés en réserve sur le quota quotidien (~100), pour les tests et l'alerte bureau
   MAIL_RESERVE: 5,
-  // Anti-robot Cloudflare Turnstile : actif dès que la propriété du script TURNSTILE_SECRET existe (voir GUIDE.md).
-  // Seules les vérifications faites sur ces adresses sont acceptées.
-  TURNSTILE_HOSTNAMES: ['hopebudsclub.github.io', 'n8ft6.github.io']
+  // Anti-robot Cloudflare Turnstile : OBLIGATOIRE. Sans la propriété du script TURNSTILE_SECRET, toute inscription
+  // est refusée (voir GUIDE.md). Seules les vérifications faites sur cette adresse sont acceptées.
+  TURNSTILE_HOSTNAMES: ['hopebudsclub.github.io']
 };
 /* =========================================================== */
 
@@ -193,16 +193,21 @@ function handlePost_(e) {
 /* ---------- Anti-robot Cloudflare Turnstile ----------
    Le site obtient une preuve (jeton Turnstile) auprès de Cloudflare au moment de l'envoi ; le script la fait
    vérifier par Cloudflare avec la clé secrète, gardée dans les propriétés du script (jamais dans le code).
-   Sans clé installée, la vérification est simplement sautée (réponse 'ok'). */
+   Sécurité par défaut : sans clé secrète, toute inscription est REFUSÉE (testEmail le signale par ❌).
+   En cas de panne de Cloudflare UNIQUEMENT : la propriété TURNSTILE_PAUSE = oui suspend la vérification,
+   sans nouveau déploiement. La supprimer dès que Cloudflare refonctionne. */
 function turnstileCheck_(token) {
-  const secret = (PropertiesService.getScriptProperties().getProperty('TURNSTILE_SECRET') || '').trim();
-  if (!secret) return 'ok';
+  const props = PropertiesService.getScriptProperties();
+  if (String(props.getProperty('TURNSTILE_PAUSE') || '').trim().toLowerCase() === 'oui') return 'ok';
+  const secret = String(props.getProperty('TURNSTILE_SECRET') || '').trim();
+  if (!secret) { console.error('Turnstile : propriété TURNSTILE_SECRET absente, inscription refusée.'); return 'nosecret'; }
   if (typeof token !== 'string' || !token || token.length > 2048) return 'missing';
   const j = turnstileVerify_(secret, token);
   if (!j || j.success !== true) return 'refused';
-  const testing = j.metadata && j.metadata.result_with_testing_key; // clés de test officielles de Cloudflare (développement)
-  if (!testing && CONFIG.TURNSTILE_HOSTNAMES.indexOf(j.hostname) < 0) return 'hostname';
-  if (!testing && j.action !== 'register') return 'action'; // le site demande toujours la preuve pour l'action « register »
+  // Toujours vérifiés, sans exception : la preuve doit venir de notre site et de l'action « register ».
+  // (Une clé de test Cloudflare répond « example.com » : elle est donc refusée ici.)
+  if (CONFIG.TURNSTILE_HOSTNAMES.indexOf(j.hostname) < 0) return 'hostname';
+  if (j.action !== 'register') return 'action';
   return 'ok';
 }
 function turnstileVerify_(secret, token) {
@@ -503,12 +508,16 @@ function testEmail() {
   console.log('Les inscriptions arrivent dans : ' + sheet.getParent().getUrl() + ' (onglet « ' + CONFIG.SHEET_NAME + ' »)');
   console.log(PropertiesService.getScriptProperties().getProperty('INSCRIPTIONS') === 'fermees' ? '🔒 Les inscriptions sont FERMÉES (ouvrirInscriptions pour rouvrir).' : '🟢 Les inscriptions sont ouvertes.');
   // Anti-robot : on envoie à Cloudflare une fausse preuve ; une clé secrète valide répond « preuve invalide »
-  const tsSecret = (PropertiesService.getScriptProperties().getProperty('TURNSTILE_SECRET') || '').trim();
-  if (!tsSecret) console.log('⚪ Anti-robot Turnstile : pas encore activé (propriété TURNSTILE_SECRET absente).');
+  const tsProps = PropertiesService.getScriptProperties();
+  if (String(tsProps.getProperty('TURNSTILE_PAUSE') || '').trim().toLowerCase() === 'oui') console.log('⚠️ Anti-robot Turnstile : EN PAUSE (propriété TURNSTILE_PAUSE = oui). Les robots ne sont plus filtrés : supprimez cette propriété dès que Cloudflare refonctionne.');
+  const tsSecret = String(tsProps.getProperty('TURNSTILE_SECRET') || '').trim();
+  if (!tsSecret) console.log('❌ Anti-robot Turnstile : propriété TURNSTILE_SECRET absente : toutes les inscriptions sont REFUSÉES. Ajoutez la Secret Key de Cloudflare (voir GUIDE.md).');
   else {
     const j = turnstileVerify_(tsSecret, 'test-invalide');
     const codes = (j && j['error-codes']) || [];
     if (!j) throw new Error('Anti-robot Turnstile : impossible de joindre Cloudflare. Vérifiez que appsscript.json contient le droit « script.external_request » (puis relancez testEmail et acceptez l’autorisation), ou réessayez dans un moment.');
+    // Une clé de TEST de Cloudflare accepte même une fausse preuve : elle ne protégerait rien
+    if (j.success === true || (j.metadata && j.metadata.result_with_testing_key)) throw new Error('Anti-robot Turnstile : TURNSTILE_SECRET est une clé de TEST de Cloudflare, qui laisse tout passer. Remplacez-la par la vraie « Secret Key » du widget HBC inscriptions.');
     if (codes.indexOf('invalid-input-secret') >= 0 || codes.indexOf('missing-input-secret') >= 0) throw new Error('Anti-robot Turnstile : la clé secrète TURNSTILE_SECRET est fausse. Recopiez la « Secret Key » depuis Cloudflare, sans espace avant ni après.');
     if (codes.indexOf('invalid-input-response') < 0) throw new Error('Anti-robot Turnstile : réponse inattendue de Cloudflare (' + (codes.join(', ') || 'aucun code') + ').');
     console.log('🛡️ Anti-robot Turnstile : ACTIF, clé secrète valide.');

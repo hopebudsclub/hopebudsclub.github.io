@@ -1499,7 +1499,9 @@
   /* --- Anti-robot Cloudflare Turnstile: loaded and shown only on the last step of the form, so the check runs
          while the visitor reads it, and they can tick the box if Cloudflare asks. The Google script checks the proof.
          A proof works once and lasts 5 minutes: Turnstile renews it by itself, and we reset it after each use.
-         Empty TURNSTILE_SITEKEY = switched off. On localhost, Cloudflare's official test key is used instead. --- */
+         Empty TURNSTILE_SITEKEY = switched off. On localhost, Cloudflare's official test key is used instead, so the
+         form can be tried; the club's script refuses test proofs, so a local submission ends with an anti-robot
+         error and saves nothing (normal). --- */
   const TURNSTILE_SITEKEY = '0x4AAAAAAF_PDRH8ytB3mUiA'; // public key (Cloudflare → Turnstile → HBC inscriptions)
   const TS_KEY = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? '1x00000000000000000000AA' : TURNSTILE_SITEKEY;
   let tsLib = null, tsWidget = null, tsToken = '', tsErrCode = '', tsWaiters = [];

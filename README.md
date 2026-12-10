@@ -19,24 +19,30 @@ Suivez le club : [Instagram](https://www.instagram.com/hopebudsclub/) ·
 | `theme.js` | Petit script lancé avant l'affichage : thème clair/sombre, langue, et refus d'être affiché dans le cadre d'un autre site. |
 | `fonts/` | Les polices du site (Cormorant, Hanken Grotesk, JetBrains Mono, licence SIL OFL), hébergées ici : la page ne contacte aucun service tiers. |
 | `apps-script/` | Le Google Apps Script qui reçoit les inscriptions, les enregistre dans le Google Sheet du club et envoie l'e-mail de confirmation, avec son guide d'installation (`GUIDE.md`). |
+| `tools/serve-local.py` | Serveur pour tester le site sur votre ordinateur (voir « Modifier le site »). Jamais utilisé en ligne. |
 | `.nojekyll` | Indique à GitHub Pages de publier les fichiers tels quels. |
 
 ## Modifier le site
 
-1. Modifiez `index.html` ou `app.js`, puis vérifiez avec un petit serveur
-   local (par exemple `python -m http.server`, puis http://localhost:8000).
+1. Modifiez `index.html` ou `app.js`, puis vérifiez avec le serveur local
+   du dépôt : `python tools/serve-local.py`, puis http://localhost:8765.
+   Il adapte la politique de sécurité à votre ordinateur, et seulement là :
+   le site en ligne n'autorise aucune adresse locale.
 2. Ne mettez **jamais** de `<script>…</script>` ni d'attribut `onclick="…"`
    dans `index.html` : la politique de sécurité de la page les bloque.
    Tout le code va dans `app.js`. Cette politique (ligne `Content-Security-Policy`
    en haut de `index.html`) n'autorise que les fichiers de ce site et le script
    d'inscription du club : si l'adresse du site ou du script change, ou si vous
    ajoutez un service externe, mettez-la à jour. Ouvrir `index.html` par un
-   double-clic ne marche pas : utilisez le petit serveur local ci-dessus.
+   double-clic ne marche pas : utilisez le serveur local ci-dessus.
 3. Après avoir modifié `app.js` ou `theme.js`, changez le numéro `?v=…` de
    sa balise `<script>` dans `index.html`, pour que les visiteurs reçoivent
    la nouvelle version.
-4. Attention : en local aussi, le formulaire est branché sur le vrai script ;
-   une inscription de test crée une vraie ligne et envoie un vrai e-mail.
+4. En local, le formulaire utilise la clé de test de Cloudflare : le vrai
+   script refuse ces preuves, donc un envoi depuis votre ordinateur échoue
+   (« vérification anti-robot ») et n'enregistre rien. Pour un vrai test,
+   inscrivez-vous sur le site en ligne : cela crée une vraie ligne et envoie
+   un vrai e-mail.
 5. Faites un commit et un push sur `main` : GitHub Pages met le site à jour
    en une à deux minutes.
 
