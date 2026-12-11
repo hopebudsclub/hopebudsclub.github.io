@@ -11,10 +11,11 @@ import html
 import json
 import os
 import re
+import unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://hopebudsclub.github.io/'
-VERSION = '20261211a'  # à changer quand evenement.js ou evenements.css change (les navigateurs rechargent alors)
+VERSION = '20261211b'  # à changer quand evenement.js ou evenements.css change (les navigateurs rechargent alors)
 
 PLACE = {'@type': 'Place', 'name': 'Faculté des Sciences, Université d’Alger 1',
          'address': {'@type': 'PostalAddress', 'streetAddress': '2 rue Didouche Mourad', 'addressLocality': 'Alger', 'addressCountry': 'DZ'}}
@@ -437,6 +438,14 @@ def photo_paths(ev, n):
     return lg, sm, jpeg_size(os.path.join(ROOT, lg)), jpeg_size(os.path.join(ROOT, sm))
 
 
+def ed_key(ed):
+    """Identifiant d'une édition dans la page : « 2026 », ou « 2026-chrea » quand elle a un nom."""
+    if not ed.get('name'):
+        return ed['year']
+    name = unicodedata.normalize('NFKD', ed['name']).encode('ascii', 'ignore').decode().lower()
+    return '%s-%s' % (ed['year'], re.sub(r'[^a-z0-9]+', '-', name).strip('-'))
+
+
 def gallery(ev, nums):
     out = []
     for n in nums:
@@ -467,8 +476,16 @@ def jsonld(ev):
 
 def page(ev):
     lg, _, (cw, ch), _ = photo_paths(ev, 0)
-    years = sorted({ed['year'] for ed in ev['editions']})
-    chips = ''.join('<li%s>%s</li>' % (' class="hot"' if y == years[-1] else '', y) for y in years)
+    # Boutons d'années en haut de page : un clic descend jusqu'aux photos de l'édition (#photos-...).
+    # Une année qui a plusieurs éditions (ex. les sorties nature) a un bouton par édition, avec son nom.
+    per_year = {}
+    for ed in ev['editions']:
+        per_year[ed['year']] = per_year.get(ed['year'], 0) + 1
+    order = sorted(reversed(ev['editions']), key=lambda ed: ed['year'])  # de la plus ancienne à la plus récente
+    chips = ''.join('<li%s><a href="#photos-%s">%s<i aria-hidden="true">↓</i></a></li>'
+                    % (' class="hot"' if ed is order[-1] else '', ed_key(ed),
+                       ('%s %s' % (e(ed['name']), ed['year'])) if per_year[ed['year']] > 1 else ed['year'])
+                    for ed in order)
     facts = '\n        '.join('<li class="fact rv"><span class="fact-ic" aria-hidden="true">%s</span><span class="fact-tx"><span class="k">%s</span><span class="v">%s</span></span></li>' % (ic, t(k), t(v)) for ic, k, v in ev['facts'])
     eds = []
     for ed in ev['editions']:
@@ -479,7 +496,13 @@ def page(ev):
         if ed.get('prog'):
             prog = ('<div class="rv"><p class="prog-t">%s</p><ol class="prog">%s</ol></div>'
                     % (t({'fr': 'Programme', 'en': 'Programme'}), ''.join('<li><b>%s</b><span>%s</span></li>' % (e(h), t(x)) for h, x in ed['prog'])))
-        eds.append('''    <article class="edition wrap" id="edition-%s%s">
+        n = len(ed['photos'])
+        if head:
+            label = t({'fr': 'Les photos · %s %s' % (head, ed['year']), 'en': 'Photos · %s %s' % (head, ed['year'])})
+        else:
+            label = t({'fr': 'Les photos de l’édition %s' % ed['year'], 'en': 'Photos from the %s edition' % ed['year']})
+        label = '<span aria-hidden="true">📸</span> %s <small>%d photo%s</small>' % (label, n, 's' if n > 1 else '')
+        eds.append('''    <article class="edition wrap" id="edition-%s">
       <header class="ed-head rv">
         <span class="ed-year" aria-hidden="true">%s</span>
         <div>
@@ -491,10 +514,11 @@ def page(ev):
         <div class="rv">%s</div>
         %s
       </div>
+      <h3 class="ph-label" id="photos-%s">%s</h3>
       <div class="gallery">
         %s
       </div>
-    </article>''' % (ed['year'], ('-' + re.sub(r'[^a-z]', '', head.lower())) if head else '', ed['year'], h2, t(ed['date']), t(ed['place']), texts, prog, gallery(ev, ed['photos'])))
+    </article>''' % (ed_key(ed), ed['year'], h2, t(ed['date']), t(ed['place']), texts, prog, ed_key(ed), label, gallery(ev, ed['photos'])))
     others = []
     for o in EVENTS:
         if o is ev:
@@ -555,7 +579,7 @@ def page(ev):
       <span class="eyebrow">%(kicker)s</span>
       <h1>%(h1)s</h1>
       <p class="hero-sub">%(subt)s</p>
-      <ul class="chips" aria-label="Éditions">%(chips)s</ul>
+      <ul class="chips" data-aria-fr="Voir les photos d’une édition" data-aria-en="See the photos of an edition" aria-label="Voir les photos d’une édition">%(chips)s</ul>
     </div>
     <span class="hero-line" aria-hidden="true"></span>
   </section>

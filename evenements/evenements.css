@@ -89,9 +89,15 @@ p{margin:0}
 .hero .eyebrow{color:rgba(255,255,255,.85)}
 .hero h1{margin-top:14px;font-size:clamp(52px,9.5vw,128px);line-height:.92;text-shadow:0 4px 40px rgba(0,0,0,.35)}
 .hero-sub{margin-top:14px;font-family:var(--f-display);font-style:italic;font-size:clamp(22px,3vw,34px);line-height:1.15;color:rgba(255,255,255,.92);max-width:30ch}
+/* Boutons d'années : un clic descend jusqu'aux photos de l'édition */
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 0;padding:0;list-style:none}
-.chips li{font:600 13px var(--f-mono);letter-spacing:.06em;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.chips li.hot{background:var(--acc);border-color:var(--acc)}
+.chips a{display:inline-flex;align-items:center;gap:8px;font:600 13px var(--f-mono);letter-spacing:.06em;padding:8px 12px 8px 14px;border-radius:999px;color:#fff;text-decoration:none;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .4s var(--ease),background .3s,border-color .3s,box-shadow .4s}
+.chips a:hover{transform:translateY(-2px);background:rgba(255,255,255,.26);border-color:rgba(255,255,255,.6)}
+.chips .hot a{background:var(--acc);border-color:var(--acc)}
+.chips .hot a:hover{background:var(--acc);border-color:#fff;box-shadow:0 14px 30px -14px color-mix(in srgb,var(--acc) 90%,#000)}
+.chips i{font-style:normal;display:inline-block;transition:transform .4s var(--ease);animation:bob 1.4s 1.6s var(--ease) 2}
+.chips a:hover i{transform:translateY(3px)}
+@keyframes bob{0%,100%{transform:none}50%{transform:translateY(4px)}}
 .hero-line{position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--acc),var(--acc-2));transform-origin:left;animation:grow 1.4s .3s var(--ease) both}
 @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 
@@ -124,6 +130,13 @@ p{margin:0}
 .prog li{display:grid;grid-template-columns:86px 1fr;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line)}
 .prog li:last-child{border-bottom:0}
 .prog b{font:600 13.5px var(--f-mono);color:var(--fg)}
+
+/* Titre au-dessus des photos : c'est là que mènent les boutons d'années (la marge laisse la place à la barre du haut) */
+.edition,.ph-label{scroll-margin-top:96px}
+.ph-label{display:flex;align-items:center;gap:10px;margin:0 0 18px;font:600 12px/1.4 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.ph-label small{font-size:inherit;letter-spacing:.08em;color:var(--muted);white-space:nowrap}
+.ph-label::after{content:"";flex:1;min-width:24px;height:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 55%,transparent),transparent);transform-origin:left}
+.ph-label:target::after{animation:grow 1.2s .4s var(--ease) both}
 
 /* Galerie en colonnes (style mosaïque) : touchez une photo pour l'agrandir */
 .gallery{columns:3 260px;column-gap:14px}
@@ -202,7 +215,7 @@ html.lb-open{overflow:hidden}
 .rv.in{opacity:1;transform:none}
 .gallery .rv{transition-delay:calc(var(--i,0) * 60ms)}
 @media(prefers-reduced-motion:reduce){
-  .hero-img,.hero-line{animation:none}
+  .hero-img,.hero-line,.chips i,.ph-label:target::after{animation:none}
   .rv{opacity:1;transform:none;transition:none}
   .ph img,.card img{transition:none}
   html{scroll-behavior:auto}
