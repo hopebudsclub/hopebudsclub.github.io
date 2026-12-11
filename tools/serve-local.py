@@ -13,7 +13,7 @@ import http.server
 import os
 import re
 import sys
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -38,12 +38,20 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
     def do_GET(self):
-        if urlsplit(self.path).path not in ('/', '/index.html'):
+        # Every page of the site (index.html at the root or in a folder, or any .html file) gets its CSP adapted
+        path = os.path.normpath(os.path.join(ROOT, unquote(urlsplit(self.path).path).lstrip('/')))
+        if not path.startswith(ROOT):
+            return self.send_error(404)
+        if os.path.isdir(path):
+            if not urlsplit(self.path).path.endswith('/'):
+                return super().do_GET()  # lets the standard handler redirect /folder to /folder/
+            path = os.path.join(path, 'index.html')
+        if not (path.endswith('.html') and os.path.isfile(path)):
             return super().do_GET()
-        with open(os.path.join(ROOT, 'index.html'), encoding='utf-8') as f:
+        with open(path, encoding='utf-8') as f:
             html, found = CSP_RE.subn(local_csp, f.read(), count=1)
         if found != 1:
-            return self.send_error(500, 'CSP introuvable dans index.html')
+            return self.send_error(500, 'CSP introuvable dans ' + os.path.relpath(path, ROOT))
         body = html.encode('utf-8')
         self.send_response(200)
         self.send_header('Content-Type', 'text/html; charset=utf-8')

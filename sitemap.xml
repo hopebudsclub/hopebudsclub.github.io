@@ -2,6 +2,13 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://hopebudsclub.github.io/</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
+  <url><loc>https://hopebudsclub.github.io/evenements/shades-of-hope/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://hopebudsclub.github.io/evenements/eco-spark/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://hopebudsclub.github.io/evenements/seminaire-ethnobotanique/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://hopebudsclub.github.io/evenements/terres-et-traditions/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://hopebudsclub.github.io/evenements/iftar/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://hopebudsclub.github.io/evenements/sorties-nature/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://hopebudsclub.github.io/evenements/ceremonie-diplomes/</loc><lastmod>2026-12-11</lastmod></url>
 </urlset>

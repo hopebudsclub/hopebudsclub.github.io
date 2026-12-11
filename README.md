@@ -19,6 +19,9 @@ Suivez le club : [Instagram](https://www.instagram.com/hopebudsclub/) ·
 | `theme.js` | Petit script lancé avant l'affichage : thème clair/sombre, langue, et refus d'être affiché dans le cadre d'un autre site. |
 | `fonts/` | Les polices du site (Cormorant, Hanken Grotesk, JetBrains Mono, licence SIL OFL), hébergées ici : la page ne contacte aucun service tiers. |
 | `apps-script/` | Le Google Apps Script qui reçoit les inscriptions, les enregistre dans le Google Sheet du club et envoie l'e-mail de confirmation, avec son guide d'installation (`GUIDE.md`). |
+| `evenements/` | Une page par grand événement annuel (`evenements/<nom>/index.html`), avec leur style (`evenements.css`) et leur script (`evenement.js` : langue, thème, visionneuse de photos). |
+| `img/` | Le logo et les photos des événements (`img/evenements/<nom>/`, deux tailles par photo, sans métadonnées). |
+| `tools/build-events.py` | Génère les pages d'événements et les cartes de l'accueil : tous les textes (FR/EN) et légendes sont dedans. Après une modification : `python tools/build-events.py`. |
 | `tools/serve-local.py` | Serveur pour tester le site sur votre ordinateur (voir « Modifier le site »). Jamais utilisé en ligne. |
 | `.nojekyll` | Indique à GitHub Pages de publier les fichiers tels quels. |
 

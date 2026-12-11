@@ -25,14 +25,14 @@
 <head>
 <meta charset="utf-8">
 <!-- Security policy (CSP): the browser only runs theme.js and app.js from this site, only loads the
-     fonts in fonts/, and only talks to the club's own Google Apps Script (FORM_ENDPOINT in app.js).
+     fonts in fonts/ and the photos in img/, and only talks to the club's own Google Apps Script (FORM_ENDPOINT in app.js).
      The only outside service is Cloudflare Turnstile (anti-robot check), loaded on the last step of the form.
      Everything else is blocked: scripts written inside the page, files from any other site (even another
      site on github.io), other Apps Scripts, frames, plugins, form posts.
      No exception for localhost: to test on your own computer, run  python tools/serve-local.py ,
      which adapts this line for your computer only (never online).
      If you change the site's address, the script URL or add an external service, update this line. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://hopebudsclub.github.io/theme.js https://hopebudsclub.github.io/app.js https://challenges.cloudflare.com; style-src https://hopebudsclub.github.io/fonts/fonts.css 'unsafe-inline'; font-src https://hopebudsclub.github.io/fonts/; img-src data:; connect-src https://script.google.com/macros/s/AKfycbwdrx3T2YXQQlMEEyeO9qGaaaUoXhBTiZZwn_91SUZ26mxlAYe2N7WxDj60GAXDSliN/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; manifest-src 'none'; media-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://hopebudsclub.github.io/theme.js https://hopebudsclub.github.io/app.js https://challenges.cloudflare.com; style-src https://hopebudsclub.github.io/fonts/fonts.css 'unsafe-inline'; font-src https://hopebudsclub.github.io/fonts/; img-src data: https://hopebudsclub.github.io/img/; connect-src https://script.google.com/macros/s/AKfycbwdrx3T2YXQQlMEEyeO9qGaaaUoXhBTiZZwn_91SUZ26mxlAYe2N7WxDj60GAXDSliN/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; manifest-src 'none'; media-src 'none'; upgrade-insecure-requests">
 <!-- Referrer: other sites only learn the site's address (https://hopebudsclub.github.io), never the page or its details.
      Cloudflare Turnstile needs at least this to recognise the site; social links send nothing (rel="noreferrer"). -->
 <meta name="referrer" content="strict-origin">
@@ -127,6 +127,35 @@ p{margin:0}
 .sec{padding-block:clamp(80px,11vw,150px);position:relative}
 .sec-title{font-size:clamp(44px,6.4vw,86px)}
 .sec-title em{font-style:italic;color:var(--green-ink)}
+
+/* ---------- BIG EVENTS: photo cards (bento on desktop) → evenements/<name>/ ---------- */
+.evts{background:var(--bg-2)}
+.evts-head{display:grid;gap:22px;align-items:end;margin-bottom:clamp(30px,4vw,50px)}
+.evts-head h2{margin-top:18px}
+.evts-head p{color:var(--muted);max-width:46ch}
+@media(min-width:900px){.evts-head{grid-template-columns:1.2fr 1fr;gap:60px}}
+.evts-grid{display:grid;gap:16px}
+@media(min-width:640px){.evts-grid{grid-template-columns:repeat(2,1fr)}.evt-big{grid-column:span 2}}
+@media(min-width:1000px){.evts-grid{grid-template-columns:repeat(3,1fr);grid-auto-rows:280px}.evt-big{grid-row:span 2}.evts-grid .evt:last-child{grid-column:1/-1}}
+.evt{position:relative;display:flex;align-items:flex-end;min-height:320px;border-radius:26px;overflow:hidden;color:#fff;text-decoration:none;isolation:isolate;box-shadow:var(--shadow);background:#10282a}
+@media(min-width:1000px){.evt{min-height:0}}
+.evt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 1.2s var(--ease)}
+.evt::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,18,16,0) 28%,rgba(6,18,16,.9))}
+.evt::before{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;z-index:1;background:linear-gradient(90deg,var(--green),var(--blue));transform:scaleX(0);transform-origin:left;transition:transform .7s var(--ease)}
+.evt:hover img,.evt:focus-visible img{transform:scale(1.07)}
+.evt:hover::before,.evt:focus-visible::before{transform:scaleX(1)}
+.evt-body{display:block;width:100%;padding:22px}
+.evt-big .evt-body{padding:clamp(22px,3vw,38px)}
+.evt-kick{display:block;font:500 11px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;opacity:.88}
+.evt-title{display:block;margin-top:8px;font-family:var(--f-display);font-size:31px;font-weight:600;line-height:1}
+.evt-big .evt-title{font-size:clamp(42px,5vw,72px)}
+.evt-sub{display:block;margin-top:10px;font-size:15px;line-height:1.45;color:rgba(255,255,255,.88);max-width:46ch}
+.evt-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
+.evt-years{font:600 12px var(--f-mono);letter-spacing:.06em;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32)}
+.evt-go{font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px;transition:gap .4s var(--ease)}
+.evt-go::after{content:"→"}
+.evt:hover .evt-go,.evt:focus-visible .evt-go{gap:12px}
+@media(prefers-reduced-motion:reduce){.evt img,.evt::before{transition:none}}
 
 /* ---------- NAV ---------- */
 .nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;transition:background .4s var(--ease),box-shadow .4s}
@@ -992,6 +1021,7 @@ p,li,dd{text-wrap:pretty}
     <ul>
       <li><a href="#graine" data-i18n="nav.seed">The Seed</a></li>
       <li><a href="#lab" data-i18n="nav.lab">Eco Lab</a></li>
+      <li><a href="#evenements" data-i18n="nav.events">Events</a></li>
       <li><a href="#cellules" data-i18n="nav.cells">Cells</a></li>
       <li><a href="#jardin" data-i18n="nav.garden">Garden</a></li>
       <li><a href="#faq" data-i18n="nav.faq">FAQ</a></li>
@@ -1013,10 +1043,11 @@ p,li,dd{text-wrap:pretty}
   <nav aria-label="Menu">
     <a href="#graine"><span data-i18n="nav.seed">The Seed</span><small>01</small></a>
     <a href="#lab"><span data-i18n="nav.lab">Eco Lab</span><small>02</small></a>
-    <a href="#cellules"><span data-i18n="nav.cells">Cells</span><small>03</small></a>
-    <a href="#jardin"><span data-i18n="nav.garden">Garden</span><small>04</small></a>
-    <a href="#faq"><span data-i18n="nav.faq">FAQ</span><small>05</small></a>
-    <a href="#contact"><span data-i18n="nav.contact">Contact</span><small>06</small></a>
+    <a href="#evenements"><span data-i18n="nav.events">Events</span><small>03</small></a>
+    <a href="#cellules"><span data-i18n="nav.cells">Cells</span><small>04</small></a>
+    <a href="#jardin"><span data-i18n="nav.garden">Garden</span><small>05</small></a>
+    <a href="#faq"><span data-i18n="nav.faq">FAQ</span><small>06</small></a>
+    <a href="#contact"><span data-i18n="nav.contact">Contact</span><small>07</small></a>
   </nav>
   <svg class="mvine" viewBox="0 0 260 400" aria-hidden="true">
     <path class="s" pathLength="1" d="M250 400 C 200 340, 230 280, 170 230 S 120 130, 150 40"/>
@@ -1206,6 +1237,83 @@ p,li,dd{text-wrap:pretty}
     <div class="flex-block" id="flexBlock">
       <div class="flex-head"><h3 data-i18n="flex.h">Flexible activities <em>date to be announced</em></h3><p data-i18n="flex.p">Scheduled during the year; dates are announced to members.</p></div>
       <div class="flex-grid" id="flexGrid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- BIG EVENTS: one card per yearly event, each opens its own page (evenements/<name>/). Cards generated by tools/build-events.py -->
+<section class="sec evts" id="evenements">
+  <div class="wrap">
+    <div class="evts-head">
+      <div><span class="eyebrow" data-i18n="ev.eyebrow">Our big events</span><h2 class="sec-title" data-i18n="ev.h2">Moments that <em>bring us together</em></h2></div>
+      <p data-i18n="ev.lede">Every year, these events bring students, teachers and partners together. Open one to see the photos and the whole story.</p>
+    </div>
+    <div class="evts-grid">
+      <!-- EVENTS:START (cartes générées par tools/build-events.py) -->
+      <a class="evt evt-big" href="evenements/shades-of-hope/">
+        <img src="img/evenements/shades-of-hope/00-sm.jpg" srcset="img/evenements/shades-of-hope/00-sm.jpg 640w, img/evenements/shades-of-hope/00.jpg 1280w" sizes="(min-width:900px) 66vw, 100vw" width="640" height="426" loading="lazy" decoding="async" alt="">
+        <span class="evt-body">
+          <span class="evt-kick" data-i18n="ev.k.shades-of-hope">Health awareness · every autumn</span>
+          <b class="evt-title">Shades of Hope</b>
+          <span class="evt-sub" data-i18n="ev.s.shades-of-hope">Talks, testimonies and stands against breast and prostate cancer.</span>
+          <span class="evt-foot"><span class="evt-years">2025 · 2026</span><span class="evt-go" data-i18n="ev.go">See the event</span></span>
+        </span>
+      </a>
+      <a class="evt" href="evenements/eco-spark/">
+        <img src="img/evenements/eco-spark/00-sm.jpg" srcset="img/evenements/eco-spark/00-sm.jpg 640w, img/evenements/eco-spark/00.jpg 1280w" sizes="(min-width:900px) 33vw, 100vw" width="640" height="483" loading="lazy" decoding="async" alt="">
+        <span class="evt-body">
+          <span class="evt-kick" data-i18n="ev.k.eco-spark">Environment · November</span>
+          <b class="evt-title">ECO Spark</b>
+          <span class="evt-sub" data-i18n="ev.s.eco-spark">Awareness stands, then a big clean-up campaign across the university.</span>
+          <span class="evt-foot"><span class="evt-years">2026</span><span class="evt-go" data-i18n="ev.go">See the event</span></span>
+        </span>
+      </a>
+      <a class="evt" href="evenements/seminaire-ethnobotanique/">
+        <img src="img/evenements/seminaire-ethnobotanique/00-sm.jpg" srcset="img/evenements/seminaire-ethnobotanique/00-sm.jpg 640w, img/evenements/seminaire-ethnobotanique/00.jpg 1280w" sizes="(min-width:900px) 33vw, 100vw" width="640" height="360" loading="lazy" decoding="async" alt="">
+        <span class="evt-body">
+          <span class="evt-kick" data-i18n="ev.k.seminaire-ethnobotanique">Science · spring</span>
+          <b class="evt-title" data-i18n="ev.t.seminaire-ethnobotanique">National Ethnobotany Seminar</b>
+          <span class="evt-sub" data-i18n="ev.s.seminaire-ethnobotanique">Researchers, teachers and students brought together around plants and knowledge.</span>
+          <span class="evt-foot"><span class="evt-years">2026</span><span class="evt-go" data-i18n="ev.go">See the event</span></span>
+        </span>
+      </a>
+      <a class="evt" href="evenements/terres-et-traditions/">
+        <img src="img/evenements/terres-et-traditions/00-sm.jpg" srcset="img/evenements/terres-et-traditions/00-sm.jpg 640w, img/evenements/terres-et-traditions/00.jpg 1280w" sizes="(min-width:900px) 33vw, 100vw" width="640" height="360" loading="lazy" decoding="async" alt="">
+        <span class="evt-body">
+          <span class="evt-kick" data-i18n="ev.k.terres-et-traditions">Heritage · February – March</span>
+          <b class="evt-title">Terres &amp; Traditions</b>
+          <span class="evt-sub" data-i18n="ev.s.terres-et-traditions">Cultural stands, traditional jewellery, talks and planting. Formerly Tafsut.</span>
+          <span class="evt-foot"><span class="evt-years">2025 · 2026</span><span class="evt-go" data-i18n="ev.go">See the event</span></span>
+        </span>
+      </a>
+      <a class="evt" href="evenements/iftar/">
+        <img src="img/evenements/iftar/00-sm.jpg" srcset="img/evenements/iftar/00-sm.jpg 640w, img/evenements/iftar/00.jpg 1280w" sizes="(min-width:900px) 33vw, 100vw" width="640" height="360" loading="lazy" decoding="async" alt="">
+        <span class="evt-body">
+          <span class="evt-kick" data-i18n="ev.k.iftar">Solidarity · Ramadan</span>
+          <b class="evt-title" data-i18n="ev.t.iftar">The Faculty Iftar</b>
+          <span class="evt-sub" data-i18n="ev.s.iftar">The faculty’s clubs bring students and teachers together for a big iftar.</span>
+          <span class="evt-foot"><span class="evt-years">2025 · 2026</span><span class="evt-go" data-i18n="ev.go">See the event</span></span>
+        </span>
+      </a>
+      <a class="evt" href="evenements/sorties-nature/">
+        <img src="img/evenements/sorties-nature/00-sm.jpg" srcset="img/evenements/sorties-nature/00-sm.jpg 640w, img/evenements/sorties-nature/00.jpg 1280w" sizes="(min-width:900px) 33vw, 100vw" width="640" height="515" loading="lazy" decoding="async" alt="">
+        <span class="evt-body">
+          <span class="evt-kick" data-i18n="ev.k.sorties-nature">Fieldwork · all year</span>
+          <b class="evt-title" data-i18n="ev.t.sorties-nature">Nature trips</b>
+          <span class="evt-sub" data-i18n="ev.s.sorties-nature">Miliana, Tikjda, Chréa: forests, botanical gardens and heritage, out in the field.</span>
+          <span class="evt-foot"><span class="evt-years">2025 · 2026</span><span class="evt-go" data-i18n="ev.go">See the event</span></span>
+        </span>
+      </a>
+      <a class="evt" href="evenements/ceremonie-diplomes/">
+        <img src="img/evenements/ceremonie-diplomes/00-sm.jpg" srcset="img/evenements/ceremonie-diplomes/00-sm.jpg 640w, img/evenements/ceremonie-diplomes/00.jpg 1280w" sizes="(min-width:900px) 33vw, 100vw" width="640" height="427" loading="lazy" decoding="async" alt="">
+        <span class="evt-body">
+          <span class="evt-kick" data-i18n="ev.k.ceremonie-diplomes">Celebration · July</span>
+          <b class="evt-title" data-i18n="ev.t.ceremonie-diplomes">Graduation ceremony</b>
+          <span class="evt-sub" data-i18n="ev.s.ceremonie-diplomes">Caps in the air: the diploma ceremony for the SNV bachelor’s and master’s classes.</span>
+          <span class="evt-foot"><span class="evt-years">2025 · 2026</span><span class="evt-go" data-i18n="ev.go">See the event</span></span>
+        </span>
+      </a>
+      <!-- EVENTS:END -->
     </div>
   </div>
 </section>
@@ -1463,6 +1571,6 @@ p,li,dd{text-wrap:pretty}
      into the global scope. After editing app.js, change the ?v= number
      below so visitors' browsers load the new version.
      ===================================================================== -->
-<script src="app.js?v=20261210a"></script>
+<script src="app.js?v=20261211a"></script>
 
 </body></html>
