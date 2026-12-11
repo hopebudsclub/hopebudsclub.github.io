@@ -696,7 +696,7 @@ html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 80px)}
 .act.lead .act-t{font-family:var(--f-display);font-size:clamp(24px,2.3vw,30px);line-height:1.1}
 .act.is-day .act-t{font-weight:500;color:var(--muted)}
 .act-d{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:6px;white-space:nowrap;background:color-mix(in srgb,var(--gold) 20%,transparent);color:color-mix(in srgb,var(--gold) 40%,var(--fg))}
-.act .tag,.fx-card .tag{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.act .tag{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 .act.today{background:var(--green-soft);margin-inline:-12px;padding-inline:12px}
 .act.today .act-t{color:var(--fg)}
 .act.flash{animation:flash 1.8s var(--ease)}
@@ -706,19 +706,6 @@ html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 80px)}
 .season.past .season-name h3,.season.past .season-mob{opacity:.55}
 .season.past .mcard{opacity:.82}
 @media(max-width:560px){.mcard{padding:6px 18px}.act{grid-template-columns:34px 1fr}.act>:last-child{grid-column:2;justify-self:start}.act-ic{width:34px;height:34px;font-size:16px}}
-.flex-block{margin-top:56px;padding:clamp(24px,4vw,40px);border-radius:26px;border:1px dashed color-mix(in srgb,var(--green) 55%,transparent);background:color-mix(in srgb,var(--green-soft) 40%,transparent)}
-.flex-block[hidden]{display:none!important}
-.flex-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px;margin-bottom:24px}
-.flex-head h3{font-size:clamp(30px,3.2vw,42px)}
-.flex-head h3 em{font-style:italic;color:var(--green-ink);font-weight:500}
-.flex-head p{color:var(--muted);font-size:15px}
-.flex-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
-.fx-card{display:grid;grid-template-columns:38px 1fr;gap:4px 14px;align-items:center;padding:14px;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);transition:transform .5s var(--ease),box-shadow .4s}
-.fx-card[hidden]{display:none!important}
-.fx-card:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--green) 50%,transparent)}
-.fx-card .act-ic{grid-row:span 2}
-.fx-card .act-t{font-size:15px}
-.fx-card .tag{justify-self:start}
 
 /* ---------- FAQ ---------- */
 .faq{background:var(--bg-2)}
@@ -956,7 +943,7 @@ a,button,summary,label{-webkit-tap-highlight-color:transparent}
   .link-arrow{padding:12px 0}
   .copy{padding:12px 18px}
   /* small labels never go under 12px on a phone */
-  .act .tag,.fx-card .tag,.act-d,.now-b,.now-k,.drop-tag,.specimen .pin{font-size:12px}
+  .act .tag,.act-d,.now-b,.now-k,.drop-tag,.specimen .pin{font-size:12px}
   .ghint,.gcount{font-size:11.5px}
   /* the back-to-top button steps aside while scrolling down, so it never covers a button */
   .totop.hide{opacity:0;transform:translateY(14px);pointer-events:none}
@@ -1311,10 +1298,6 @@ p,li,dd{text-wrap:pretty}
     <div class="timeline" id="timeline">
       <div class="tl-stem"><i id="tlFill"></i></div>
     </div>
-    <div class="flex-block" id="flexBlock">
-      <div class="flex-head"><h3 data-i18n="flex.h">Flexible activities <em>date to be announced</em></h3><p data-i18n="flex.p">Scheduled during the year; dates are announced to members.</p></div>
-      <div class="flex-grid" id="flexGrid"></div>
-    </div>
   </div>
 </section>
 
@@ -1571,6 +1554,6 @@ p,li,dd{text-wrap:pretty}
      into the global scope. After editing app.js, change the ?v= number
      below so visitors' browsers load the new version.
      ===================================================================== -->
-<script src="app.js?v=20261211b"></script>
+<script src="app.js?v=20261211c"></script>
 
 </body></html>

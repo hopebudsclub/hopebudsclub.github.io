@@ -61,7 +61,6 @@
     "ev.k.ceremonie-diplomes": "Célébration · juillet",
     "ev.s.ceremonie-diplomes": "Toques en l’air : la remise des diplômes des promotions de licence et de master SNV.",
     "ev.t.ceremonie-diplomes": "Cérémonie de fin d’études",
-    'flex.h': 'Activités flexibles <em>date à définir</em>', 'flex.p': "Programmées au fil de l'année ; les dates sont communiquées aux membres.",
     'ch.all': 'Tout', 'ch.club': 'Vie du club', 'ch.ate': 'Ateliers', 'ch.ter': 'Sorties &amp; terrain', 'ch.sen': 'Actions &amp; débats', 'ch.day': 'Journées mondiales',
     'faq.eyebrow': 'Questions', 'faq.h2': 'Bon à <em>savoir</em>',
     'faq.p': "L’essentiel. Une autre question ? Écrivez-nous (adresse en bas de page).",
@@ -310,18 +309,6 @@
       ['🎓', 'day', 15, 'World Youth Skills Day', 'Journée mondiale des compétences des jeunes']
     ]}
   ];
-  const FLEX = [
-    ['🧪', 'sen', 'Conference: Animal Testing & Authenticity', 'Conférence : expérimentation animale & authenticité'],
-    ['🧠', 'ate', 'Mental Health Workshop', 'Atelier santé mentale'],
-    ['🎨', 'ate', 'Art Workshops', "Ateliers d'art"],
-    ['🏺', 'ate', 'Pottery Workshops', 'Ateliers de poterie'],
-    ['🧪', 'ate', 'Practical Scientific Workshops', 'Ateliers scientifiques pratiques'],
-    ['🎙️', 'sen', 'English Debates', 'Débats en anglais'],
-    ['🎤', 'sen', 'Micro-Trottoirs', 'Micro-trottoirs'],
-    ['📚', 'ate', 'Scientific Article Sessions', 'Séances article scientifique'],
-    ['🏞️', 'ter', 'Scientific / Environmental Field Trips', 'Sorties scientifiques / environnementales'],
-    ['🤍', 'sen', 'Community & Charity Activities', 'Actions solidaires & caritatives']
-  ];
   const escH = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const loc = () => lang === 'fr' ? 'fr-FR' : 'en-GB';
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -369,8 +356,6 @@
       $('.sm-n', row).textContent = countWord(shown);
       setFold(row, f === 'all' ? !unfolded.has(row.dataset.i) : shown === 0);
     });
-    let fs = 0; $$('#flexGrid .fx-card').forEach(e => { const on = f === 'all' || e.dataset.t === f; e.hidden = !on; if (on) fs++; });
-    $('#flexBlock').hidden = fs === 0;
   }
   function renderTimeline() {
     $$('.season', tl).forEach(r => { if (r.classList.contains('open')) openedSeasons.add(r.dataset.i); r.remove(); });
@@ -398,8 +383,7 @@
         </div>`;
       tl.appendChild(row);
     });
-    $('#flexGrid').innerHTML = FLEX.map(it => `<div class="fx-card" data-t="${it[1]}"><span class="act-ic" aria-hidden="true">${it[0]}</span><span class="act-t">${escH(it[lang === 'fr' ? 3 : 2])}</span><span class="tag ${it[1]}">${TY[it[1]]}</span></div>`).join('');
-    const all = [...$$('.act', tl), ...$$('#flexGrid .fx-card')];
+    const all = $$('.act', tl);
     $$('.chip[data-f]').forEach(ch => { const f = ch.dataset.f; ch.querySelector('.n').textContent = f === 'all' ? all.length : all.filter(e => e.dataset.t === f).length; });
     applyFilter(curF);
     // "Today / this month" pill in the hero
