@@ -100,6 +100,7 @@
     'done.back': 'Retour au site',
     'f.small': 'HBC · Club scientifique', 'f.inst': 'Établissement',
     'f.addr': "Faculté des Sciences<br>Université d'Alger 1 — Benyoucef Benkhedda<br><span>2, rue Didouche Mourad, Alger-Centre<br>Algérie</span>",
+    'app.install': 'Installer l’app HBC', 'app.ios': 'Sur iPhone : dans Safari, touchez <b>Partager</b> (le carré avec une flèche ↑), puis <b>« Sur l’écran d’accueil »</b>.',
     'copy': 'Copier', 'f.tag': 'Là où la curiosité éclot', 'f.rights': 'Tous droits réservés',
     'nav.garden': 'Jardin',
     'g.eyebrow': 'Interactif · Jardin vivant', 'g.h2': 'Un jardin <em>d’Algérie</em>',
@@ -1752,6 +1753,31 @@
     const fallback = () => { const s = getSelection(), r = document.createRange(); r.selectNodeContents(addr); s.removeAllRanges(); s.addRange(r); copyBtn.textContent = T('selected'); setTimeout(() => copyBtn.textContent = T('copy'), 1800); };
     try { navigator.clipboard.writeText(addr.textContent).then(done, fallback); } catch (e) { fallback(); }
   });
+
+  /* ---------- Installable app (PWA): service worker + "Install the app" button ----------
+     sw.js makes the site work offline; the button only shows when the browser offers installation
+     (Chrome, Edge, Samsung Internet...) or on iPhone/iPad, where it shows the Safari steps instead. */
+  if ('serviceWorker' in navigator) addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  const installBoxes = $$('.app-install');
+  const isApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let installPrompt = null;
+  const showInstall = on => installBoxes.forEach(b => { b.hidden = !on; });
+  if (!isApp) {
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; showInstall(true); });
+    if (isIOS) showInstall(true);
+  }
+  addEventListener('appinstalled', () => { installPrompt = null; showInstall(false); });
+  installBoxes.forEach(box => $('[data-install]', box).addEventListener('click', async () => {
+    if (installPrompt) {
+      const p = installPrompt; installPrompt = null;
+      p.prompt();
+      try { await p.userChoice; } catch (e) { /* ignored */ }
+      showInstall(false); // the browser offers it again later if the visitor said no
+    } else if (isIOS) {
+      const hint = $('.ios-hint', box); hint.hidden = !hint.hidden;
+    }
+  }));
 
   /* ---------- Start: apply the language once everything is built ---------- */
   setLang(lang, true); reSprig();

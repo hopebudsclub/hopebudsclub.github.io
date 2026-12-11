@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "Hope Buds Club",
+  "short_name": "HBC",
+  "description": "Le club scientifique de la Faculté des Sciences, Université d'Alger 1 : nos événements, nos activités et nos cellules.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f8ee",
+  "theme_color": "#f5f8ee",
+  "categories": ["education"],
+  "icons": [
+    { "src": "/img/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/img/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/img/app/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/img/app/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Nos grands événements", "short_name": "Événements", "url": "/#evenements", "icons": [{ "src": "/img/app/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Le Lab Éco : le plan d'activités", "short_name": "Lab Éco", "url": "/#lab", "icons": [{ "src": "/img/app/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Nous rejoindre", "short_name": "Rejoindre", "url": "/#rejoindre", "icons": [{ "src": "/img/app/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}

@@ -113,5 +113,8 @@
   }
 
   applyLang(lang);
+  // Installable app: the site's service worker (offline reading), shared with the home page
+  if ('serviceWorker' in navigator) addEventListener('load', () => { navigator.serviceWorker.register('../../sw.js').catch(() => {}); });
+
   const yr = $('#yr'); if (yr) yr.textContent = String(new Date().getFullYear());
 })();

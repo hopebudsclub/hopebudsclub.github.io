@@ -25,14 +25,14 @@
 <head>
 <meta charset="utf-8">
 <!-- Security policy (CSP): the browser only runs theme.js and app.js from this site, only loads the
-     fonts in fonts/ and the photos in img/, and only talks to the club's own Google Apps Script (FORM_ENDPOINT in app.js).
+     fonts in fonts/ and the photos in img/, only accepts this site's app files (manifest.webmanifest, sw.js), and only talks to the club's own Google Apps Script (FORM_ENDPOINT in app.js).
      The only outside service is Cloudflare Turnstile (anti-robot check), loaded on the last step of the form.
      Everything else is blocked: scripts written inside the page, files from any other site (even another
      site on github.io), other Apps Scripts, frames, plugins, form posts.
      No exception for localhost: to test on your own computer, run  python tools/serve-local.py ,
      which adapts this line for your computer only (never online).
      If you change the site's address, the script URL or add an external service, update this line. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://hopebudsclub.github.io/theme.js https://hopebudsclub.github.io/app.js https://challenges.cloudflare.com; style-src https://hopebudsclub.github.io/fonts/fonts.css 'unsafe-inline'; font-src https://hopebudsclub.github.io/fonts/; img-src data: https://hopebudsclub.github.io/img/; connect-src https://script.google.com/macros/s/AKfycbwdrx3T2YXQQlMEEyeO9qGaaaUoXhBTiZZwn_91SUZ26mxlAYe2N7WxDj60GAXDSliN/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; manifest-src 'none'; media-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://hopebudsclub.github.io/theme.js https://hopebudsclub.github.io/app.js https://challenges.cloudflare.com; style-src https://hopebudsclub.github.io/fonts/fonts.css 'unsafe-inline'; font-src https://hopebudsclub.github.io/fonts/; img-src data: https://hopebudsclub.github.io/img/; connect-src https://script.google.com/macros/s/AKfycbwdrx3T2YXQQlMEEyeO9qGaaaUoXhBTiZZwn_91SUZ26mxlAYe2N7WxDj60GAXDSliN/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src https://hopebudsclub.github.io/sw.js; manifest-src https://hopebudsclub.github.io/manifest.webmanifest; media-src 'none'; upgrade-insecure-requests">
 <!-- Referrer: other sites only learn the site's address (https://hopebudsclub.github.io), never the page or its details.
      Cloudflare Turnstile needs at least this to recognise the site; social links send nothing (rel="noreferrer"). -->
 <meta name="referrer" content="strict-origin">
@@ -64,6 +64,13 @@
 }
 </script>
 <meta name="theme-color" content="#f5f8ee">
+<!-- Installable app: manifest (name, icons, colours) and service worker sw.js (offline reading), registered by app.js -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/app/favicon-48.png" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="img/app/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="HBC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preload" href="fonts/hankengrotesk-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -392,6 +399,11 @@ footer .wrap{padding-block:clamp(60px,7vw,90px) 34px;position:relative;z-index:1
 .f-brand img{width:76px;height:76px;border-radius:50%;background:#fff}
 .f-brand b{font-family:var(--f-display);font-size:32px;line-height:1}
 .f-brand small{display:block;margin-top:6px;font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--footer-muted)}
+.app-install{margin-top:24px}
+.install-btn{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font:600 15px var(--f-body);cursor:pointer;transition:transform .4s var(--ease),background .3s,border-color .3s,color .3s}
+.install-btn:hover{transform:translateY(-2px);background:var(--green);border-color:var(--green);color:#fff}
+.ios-hint{margin-top:12px;font-size:14.5px;line-height:1.5;max-width:36ch;opacity:.88}
+.mnav-foot .app-install{margin-top:0;width:100%}
 .f-motto{margin-top:24px;font-family:var(--f-display);font-style:italic;font-size:24px;line-height:1.3;max-width:28ch;color:var(--footer-fg)}
 .f-col h5{margin:0 0 16px;font-family:var(--f-mono);font-weight:500;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--footer-muted)}
 .f-col address{font-style:normal;line-height:1.7}
@@ -1049,6 +1061,7 @@ p,li,dd{text-wrap:pretty}
   <div class="mnav-foot">
     <button class="lang-btn" type="button" data-lang-toggle aria-label="Passer en français"><span data-l="fr">FR</span><span data-l="en">EN</span></button>
     <a class="nav-cta" href="#rejoindre" data-register data-i18n="nav.join">Join us</a>
+    <div class="app-install" hidden><button class="install-btn" type="button" data-install><span aria-hidden="true">📲</span> <span data-i18n="app.install">Install the HBC app</span></button><p class="ios-hint" hidden data-i18n="app.ios">On iPhone: in Safari, tap <b>Share</b> (the square with an arrow ↑), then <b>“Add to Home Screen”</b>.</p></div>
     <p class="motto">“May we plant hope's seeds &amp; nurture a verdant future.”</p>
   </div>
 </div>
@@ -1518,6 +1531,8 @@ p,li,dd{text-wrap:pretty}
           <div><b>Hope Buds Club</b><small data-i18n="f.small">HBC · Science club</small></div>
         </div>
         <p class="f-motto">“May we plant hope's seeds &amp; nurture a verdant future.”</p>
+        <!-- Shown only when the browser can install the site as an app (or on iPhone, with the steps) -->
+        <div class="app-install" hidden><button class="install-btn" type="button" data-install><span aria-hidden="true">📲</span> <span data-i18n="app.install">Install the HBC app</span></button><p class="ios-hint" hidden data-i18n="app.ios">On iPhone: in Safari, tap <b>Share</b> (the square with an arrow ↑), then <b>“Add to Home Screen”</b>.</p></div>
       </div>
       <div class="f-col">
         <h5 data-i18n="f.inst">Institution</h5>
@@ -1554,6 +1569,6 @@ p,li,dd{text-wrap:pretty}
      into the global scope. After editing app.js, change the ?v= number
      below so visitors' browsers load the new version.
      ===================================================================== -->
-<script src="app.js?v=20261211c"></script>
+<script src="app.js?v=20261211d"></script>
 
 </body></html>

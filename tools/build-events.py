@@ -15,7 +15,7 @@ import unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://hopebudsclub.github.io/'
-VERSION = '20261211b'  # à changer quand evenement.js ou evenements.css change (les navigateurs rechargent alors)
+VERSION = '20261211c'  # à changer quand evenement.js ou evenements.css change (les navigateurs rechargent alors)
 
 PLACE = {'@type': 'Place', 'name': 'Faculté des Sciences, Université d’Alger 1',
          'address': {'@type': 'PostalAddress', 'streetAddress': '2 rue Didouche Mourad', 'addressLocality': 'Alger', 'addressCountry': 'DZ'}}
@@ -398,7 +398,7 @@ THEME_SVG = ('<svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="moonMa
              + '</g></svg>')
 CSP = ("default-src 'none'; script-src {s}theme.js {s}evenements/evenement.js; style-src {s}fonts/fonts.css {s}evenements/evenements.css; "
        "font-src {s}fonts/; img-src {s}img/; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; "
-       "worker-src 'none'; manifest-src 'none'; media-src 'none'; upgrade-insecure-requests").format(s=SITE)
+       "worker-src {s}sw.js; manifest-src {s}manifest.webmanifest; media-src 'none'; upgrade-insecure-requests").format(s=SITE)
 
 
 def e(s):
@@ -547,7 +547,11 @@ def page(ev):
 <meta property="og:locale" content="fr_DZ">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#10282a">
-<link rel="icon" href="../../img/logo.webp" type="image/webp">
+<link rel="icon" href="../../img/app/favicon-48.png" type="image/png" sizes="48x48">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../img/app/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="HBC">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preload" href="../../fonts/hankengrotesk-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../fonts/fonts.css">
 <link rel="stylesheet" href="../evenements.css?v=%(v)s">
