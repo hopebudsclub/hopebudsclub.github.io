@@ -1196,7 +1196,7 @@
   const nav = $('#nav'), tlFill = $('#tlFill'), toTop = $('#toTop'), fabReg = $('#fabReg'), heroSec = $('#top'), joinSec = $('#rejoindre');
   /* ---------- Active section in the nav ---------- */
   const spyLinks = $$('.nav ul a, .mnav nav a');
-  const spyIds = ['graine', 'lab', 'cellules', 'jardin', 'faq', 'contact'];
+  const spyIds = ['evenements', 'graine', 'lab', 'cellules', 'jardin', 'faq', 'contact']; // in page order
   let spyCur = '';
   function spy() {
     let cur = '';
